@@ -15,6 +15,8 @@ const PLACES_FIELD_MASK = [
   'places.priceLevel',
   'places.currentOpeningHours.openNow',
   'places.photos',
+  'places.nationalPhoneNumber',
+  'places.editorialSummary',
 ].join(',')
 
 router.get('/nearby', async (req, res) => {
@@ -69,6 +71,29 @@ router.get('/nearby', async (req, res) => {
   }
 })
 
+router.get('/photo', async (req, res) => {
+  try {
+    const { name, maxWidthPx } = req.query
+    if (!name) {
+      return res.status(400).json({ error: 'name is required' })
+    }
+
+    const response = await axios.get(`https://places.googleapis.com/v1/${name}/media`, {
+      params: {
+        maxWidthPx: maxWidthPx || 400,
+        key: process.env.GOOGLE_PLACES_API_KEY,
+      },
+      responseType: 'arraybuffer',
+    })
+
+    res.set('Content-Type', response.headers['content-type'])
+    return res.send(response.data)
+  } catch (err) {
+    console.error('Photo fetch failed:', err.response?.status ?? err.message)
+    return res.status(502).json({ error: 'Failed to fetch photo' })
+  }
+})
+
 function mapPlace(place, lat, lng) {
   return {
     placeId: place.id,
@@ -77,7 +102,9 @@ function mapPlace(place, lat, lng) {
     rating: place.rating ?? null,
     priceLevel: mapPriceLevel(place.priceLevel),
     isOpenNow: place.currentOpeningHours?.openNow ?? null,
-    photoUrl: place.photos?.[0]?.name ?? null,
+    photoNames: (place.photos ?? []).slice(0, 3).map((p) => p.name),
+    phoneNumber: place.nationalPhoneNumber ?? null,
+    description: place.editorialSummary?.text ?? null,
     address: place.formattedAddress ?? '',
     lat: place.location?.latitude,
     lng: place.location?.longitude,

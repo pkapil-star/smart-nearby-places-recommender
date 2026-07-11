@@ -7,7 +7,9 @@ export interface PlaceResult {
   rating: number | null
   priceLevel: number | null
   isOpenNow: boolean | null
-  photoUrl: string | null
+  photoNames: string[]
+  phoneNumber: string | null
+  description: string | null
   address: string
   lat: number
   lng: number

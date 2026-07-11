@@ -9,3 +9,7 @@ export async function fetchNearbyPlaces(params: NearbySearchParams): Promise<Pla
   const { data } = await api.get<PlaceResult[]>('/places/nearby', { params })
   return data
 }
+
+export function getPhotoUrl(photoName: string, maxWidthPx = 400) {
+  return `/api/places/photo?name=${encodeURIComponent(photoName)}&maxWidthPx=${maxWidthPx}`
+}
